@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JP OneSource — Immigration | Tax | Translation | Notary</title>
-  <meta name="description" content="JP OneSource provides expert immigration, tax preparation, translation, and notary services. Your one source for all your legal and financial document needs." />
-  <meta property="og:title" content="JP OneSource — Immigration | Tax | Translation | Notary" />
-  <meta property="og:description" content="Your one trusted source for immigration, tax, translation, and notary services." />
+  <title>JP OneSource — Immigration | Tax | Translation | Notary | Power of Attorney | Credit Repair</title>
+  <meta name="description" content="JP OneSource offers immigration document assistance, tax preparation, translation, notary, power of attorney, and credit repair services in Rhode Island." />
+  <meta property="og:title" content="JP OneSource — Immigration | Tax | Translation | Notary | Power of Attorney | Credit Repair" />
+  <meta property="og:description" content="JP OneSource offers immigration document assistance, tax preparation, translation, notary, power of attorney, and credit repair services in Rhode Island." />
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -222,13 +222,12 @@
     .hero-services-strip {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
       border-radius: var(--radius-xl); padding: var(--space-4) var(--space-6);
-      display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4);
     }
     .hero-services-strip span {
       font-size: var(--text-xs); color: rgba(255,255,255,0.6); font-weight: 500;
       letter-spacing: 0.05em; text-transform: uppercase;
     }
-    .hero-services-strip .pipe { color: rgba(255,255,255,0.2); }
 
     /* ===== TRUST BAR ===== */
     .trust-bar {
@@ -274,6 +273,15 @@
     }
     .service-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: oklch(from var(--color-gold) l c h / 0.35); }
     .service-card-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+    .service-card-art {
+      aspect-ratio: 4/3; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-gold-light));
+    }
+    .service-card-art .service-art-icon {
+      width: 5rem; height: 5rem; padding: 1rem; border-radius: var(--radius-lg);
+      color: var(--color-primary); background: var(--color-surface-2);
+      border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
+    }
     .service-card-body { padding: var(--space-6); }
     .service-icon {
       width: 44px; height: 44px; border-radius: var(--radius-lg);
@@ -533,7 +541,7 @@
             Your <span>One Source</span><br>for Every Document Need
           </h1>
           <p class="hero-sub" data-i18n="hero.sub">
-            Immigration, tax preparation, certified translation, and notary services — all under one roof. We handle the complexity so you can focus on what matters.
+            Get help with immigration paperwork, tax preparation, certified translations, notarizations, powers of attorney, and credit repair in English or Spanish.
           </p>
           <div class="hero-ctas">
             <a href="#contact" class="btn-primary">
@@ -548,10 +556,12 @@
         </div>
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-services-strip">
-            <span data-i18n="strip.immigration">Immigration</span><span class="pipe">|</span>
-            <span data-i18n="strip.tax">Tax</span><span class="pipe">|</span>
-            <span data-i18n="strip.translation">Translation</span><span class="pipe">|</span>
+            <span data-i18n="strip.immigration">Immigration</span>
+            <span data-i18n="strip.tax">Tax</span>
+            <span data-i18n="strip.translation">Translation</span>
             <span data-i18n="strip.notary">Notary</span>
+            <span data-i18n="svc.powerAttorney.title">Power of Attorney</span>
+            <span data-i18n="svc.creditRepair.title">Credit Repair</span>
           </div>
         </div>
       </div>
@@ -618,7 +628,7 @@
             </div>
           </article>
           <article class="service-card fade-in">
-            <div style="aspect-ratio:4/3; background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-gold-light) 100%); display:flex; align-items:center; justify-content:center;">
+            <div class="service-card-art">
               <svg viewBox="0 0 120 90" width="120" height="90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <rect x="20" y="15" width="80" height="60" rx="4" fill="var(--color-primary)" opacity="0.15"/>
                 <rect x="25" y="20" width="70" height="50" rx="3" fill="white" stroke="var(--color-border)" stroke-width="1"/>
@@ -633,6 +643,28 @@
               <div class="service-icon"><i data-lucide="pen-line" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.notary.title">Notary Services</h3>
               <p class="service-card-desc" data-i18n="svc.notary.desc">Official notarization for affidavits, powers of attorney, contracts, and legal documents. Mobile notary available for your convenience.</p>
+              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+            </div>
+          </article>
+          <article class="service-card fade-in" id="power-of-attorney">
+            <div class="service-card-art" aria-hidden="true">
+              <i class="service-art-icon" data-lucide="file-pen-line" stroke-width="1.4"></i>
+            </div>
+            <div class="service-card-body">
+              <div class="service-icon" aria-hidden="true"><i data-lucide="signature" width="20" height="20"></i></div>
+              <h3 class="service-card-title" data-i18n="svc.powerAttorney.title">Power of Attorney</h3>
+              <p class="service-card-desc" data-i18n="svc.powerAttorney.desc">Ask about the paperwork for your power of attorney, what to bring, and how to schedule a signing.</p>
+              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+            </div>
+          </article>
+          <article class="service-card fade-in" id="credit-repair">
+            <div class="service-card-art" aria-hidden="true">
+              <i class="service-art-icon" data-lucide="file-search" stroke-width="1.4"></i>
+            </div>
+            <div class="service-card-body">
+              <div class="service-icon" aria-hidden="true"><i data-lucide="credit-card" width="20" height="20"></i></div>
+              <h3 class="service-card-title" data-i18n="svc.creditRepair.title">Credit Repair</h3>
+              <p class="service-card-desc" data-i18n="svc.creditRepair.desc">Get help reviewing your credit report and gathering documents to dispute information you believe is incorrect.</p>
               <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
@@ -839,6 +871,8 @@
                   <option data-i18n="svc.tax.title">Tax Preparation</option>
                   <option data-i18n="svc.translation.title">Translation</option>
                   <option data-i18n="svc.notary.title">Notary Services</option>
+                  <option data-i18n="svc.powerAttorney.title">Power of Attorney</option>
+                  <option data-i18n="svc.creditRepair.title">Credit Repair</option>
                   <option data-i18n="form.multiple">Multiple Services</option>
                   <option data-i18n="form.other">Other</option>
                 </select>
@@ -866,8 +900,8 @@
       <div class="footer-grid">
         <div>
           <div class="footer-brand-name">JP OneSource</div>
-          <div class="footer-tagline" data-i18n="footer.tagline">Immigration · Tax · Translation · Notary</div>
-          <p class="footer-desc" data-i18n="footer.desc">Your trusted partner for immigration, tax, translation, and notary services. Expert guidance, personalized care, real results.</p>
+          <div class="footer-tagline" data-i18n="footer.tagline">Immigration · Tax · Translation · Notary · Power of Attorney · Credit Repair</div>
+          <p class="footer-desc" data-i18n="footer.desc">Contact our Rhode Island team in English or Spanish to discuss the service you need.</p>
         </div>
         <div>
           <div class="footer-col-title" data-i18n="footer.services">Services</div>
@@ -876,6 +910,8 @@
             <li><a href="#services" data-i18n="svc.tax.title">Tax Preparation</a></li>
             <li><a href="#services" data-i18n="svc.translation.title">Translation</a></li>
             <li><a href="#services" data-i18n="svc.notary.title">Notary Services</a></li>
+            <li><a href="#power-of-attorney" data-i18n="svc.powerAttorney.title">Power of Attorney</a></li>
+            <li><a href="#credit-repair" data-i18n="svc.creditRepair.title">Credit Repair</a></li>
           </ul>
         </div>
         <div>
@@ -959,7 +995,7 @@
         'reviews.limited': 'Please wait a little before posting another review.',
         'nav.contact': 'Contact',
         'hero.title': 'Your <span>One Source</span><br>for Every Document Need',
-        'hero.sub': 'Immigration, tax preparation, certified translation, and notary services — all under one roof. We handle the complexity so you can focus on what matters.',
+        'hero.sub': 'Get help with immigration paperwork, tax preparation, certified translations, notarizations, powers of attorney, and credit repair in English or Spanish.',
         'hero.ctaPrimary': 'Book Free Consultation',
         'hero.ctaSecondary': 'Explore Services',
         'strip.immigration': 'Immigration',
@@ -983,6 +1019,10 @@
         'svc.translation.desc': 'Certified document translations for birth certificates, legal documents, diplomas, and more. Accepted by USCIS, courts, and government agencies.',
         'svc.notary.title': 'Notary Services',
         'svc.notary.desc': 'Official notarization for affidavits, powers of attorney, contracts, and legal documents. Mobile notary available for your convenience.',
+        'svc.powerAttorney.title': 'Power of Attorney',
+        'svc.powerAttorney.desc': 'Ask about the paperwork for your power of attorney, what to bring, and how to schedule a signing.',
+        'svc.creditRepair.title': 'Credit Repair',
+        'svc.creditRepair.desc': 'Get help reviewing your credit report and gathering documents to dispute information you believe is incorrect.',
         'why.label': 'Why JP OneSource',
         'why.title': 'Expert Guidance You Can Trust at Every Step',
         'why.sub': "We combine professional expertise with genuine care for every client's unique situation. No case is too complex, no question too small.",
@@ -1025,8 +1065,8 @@
         'form.submit': 'Send Message →',
         'form.successTitle': 'Message Sent!',
         'form.successText': "Thank you for reaching out. We'll be in touch within one business day.",
-        'footer.tagline': 'Immigration · Tax · Translation · Notary',
-        'footer.desc': 'Your trusted partner for immigration, tax, translation, and notary services. Expert guidance, personalized care, real results.',
+        'footer.tagline': 'Immigration · Tax · Translation · Notary · Power of Attorney · Credit Repair',
+        'footer.desc': 'Contact our Rhode Island team in English or Spanish to discuss the service you need.',
         'footer.services': 'Services',
         'footer.company': 'Company',
         'footer.contact': 'Contact',
@@ -1075,7 +1115,7 @@
         'reviews.limited': 'Espere un poco antes de publicar otra reseña.',
         'nav.contact': 'Contacto',
         'hero.title': 'Su <span>Fuente Única</span><br>para Todo Tipo de Documentos',
-        'hero.sub': 'Inmigración, preparación de impuestos, traducción certificada y servicios de notaría — todo bajo un mismo techo. Nosotros manejamos la complejidad para que usted pueda enfocarse en lo que importa.',
+        'hero.sub': 'Le atendemos en español o en inglés para trámites migratorios, preparación de impuestos, traducciones certificadas, servicios notariales, poderes notariales y reparación de crédito.',
         'hero.ctaPrimary': 'Reservar Consulta Gratis',
         'hero.ctaSecondary': 'Ver Servicios',
         'strip.immigration': 'Inmigración',
@@ -1099,6 +1139,10 @@
         'svc.translation.desc': 'Traducciones certificadas de documentos: actas de nacimiento, documentos legales, diplomas y más. Aceptadas por USCIS, tribunales y agencias gubernamentales.',
         'svc.notary.title': 'Servicios de Notaría',
         'svc.notary.desc': 'Notarización oficial de declaraciones juradas, poderes notariales, contratos y documentos legales. Notario móvil disponible para su comodidad.',
+        'svc.powerAttorney.title': 'Poder notarial',
+        'svc.powerAttorney.desc': 'Consúltenos sobre los documentos que necesita para su poder notarial y cómo coordinar una cita para la firma.',
+        'svc.creditRepair.title': 'Reparación de crédito',
+        'svc.creditRepair.desc': 'Le ayudamos a revisar su informe de crédito y a reunir los documentos para solicitar la corrección de posibles errores.',
         'why.label': 'Por Qué JP OneSource',
         'why.title': 'Asesoría Experta en la Que Puede Confiar en Cada Paso',
         'why.sub': 'Combinamos experiencia profesional con un cuidado genuino para la situación única de cada cliente. Ningún caso es demasiado complejo, ninguna pregunta es demasiado pequeña.',
@@ -1141,8 +1185,8 @@
         'form.submit': 'Enviar Mensaje →',
         'form.successTitle': '¡Mensaje Enviado!',
         'form.successText': 'Gracias por contactarnos. Le responderemos dentro de un día hábil.',
-        'footer.tagline': 'Inmigración · Impuestos · Traducción · Notaría',
-        'footer.desc': 'Su socio de confianza para servicios de inmigración, impuestos, traducción y notaría. Asesoría experta, atención personalizada, resultados reales.',
+        'footer.tagline': 'Inmigración · Impuestos · Traducción · Notaría · Poder notarial · Reparación de crédito',
+        'footer.desc': 'Comuníquese con nuestro equipo en Rhode Island, en español o en inglés, para consultar sobre el servicio que necesita.',
         'footer.services': 'Servicios',
         'footer.company': 'Empresa',
         'footer.contact': 'Contacto',
@@ -1176,9 +1220,9 @@
       });
       // Page title
       if (lang === 'es') {
-        document.title = 'JP OneSource — Inmigración | Impuestos | Traducción | Notaría';
+        document.title = 'JP OneSource — Inmigración | Impuestos | Traducción | Notaría | Poder notarial | Reparación de crédito';
       } else {
-        document.title = 'JP OneSource — Immigration | Tax | Translation | Notary';
+        document.title = 'JP OneSource — Immigration | Tax | Translation | Notary | Power of Attorney | Credit Repair';
       }
       // Toggle button state
       document.querySelectorAll('.lang-toggle button').forEach(btn => {
@@ -1216,6 +1260,16 @@
     hamburger.addEventListener('click', () => {
       const open = mobileMenu.classList.toggle('open');
       hamburger.setAttribute('aria-expanded', String(open));
+    });
+
+    // Card titles and contact options share translation keys in both languages.
+    const serviceSelect = document.getElementById('service');
+    document.querySelectorAll('.service-card-link').forEach(link => {
+      link.addEventListener('click', () => {
+        const title = link.closest('.service-card').querySelector('.service-card-title');
+        const option = Array.from(serviceSelect.options).find(item => item.dataset.i18n === title.dataset.i18n);
+        if (option) option.selected = true;
+      });
     });
 
     // ===== Contact form submission =====
