@@ -334,6 +334,9 @@
     .review-options input:checked + span { background: var(--color-primary); color: white; border-color: var(--color-primary); font-weight: 700; }
     .review-options input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 3px; }
     .review-consent { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-5); font-size: var(--text-sm); }
+    .review-action { margin-top: var(--space-4); color: var(--color-primary); text-decoration: underline; font-weight: 600; }
+    .review-feedback:not(:empty) { margin-top: var(--space-4); }
+    .review-card button:disabled { cursor: wait; opacity: 0.7; }
     .review-fallback { margin-top: var(--space-4); overflow-wrap: anywhere; }
     .review-fallback a { color: var(--color-primary); text-decoration: underline; }
 
@@ -686,7 +689,9 @@
           <h2 class="section-title" id="reviews-title" data-i18n="reviews.title">Client reviews</h2>
           <p class="section-sub" data-i18n="reviews.intro">How was your experience with JP OneSource? Tell us what went well or what we could do better.</p>
           <div class="published-reviews" id="published-reviews"></div>
-          <p class="review-note review-empty" id="reviews-empty" data-i18n="reviews.empty">No reviews have been published yet.</p>
+          <p class="review-note review-empty" id="review-list-status" role="status" hidden></p>
+          <button class="review-action" id="review-list-action" type="button" hidden></button>
+          <noscript><p class="review-note">Enable JavaScript to read and publish reviews. Active JavaScript para leer y publicar reseñas.</p></noscript>
         </div>
         <div class="review-card">
           <h3 id="review-form-title" data-i18n="reviews.write">Write a review</h3>
@@ -707,12 +712,13 @@
               <p class="review-note" id="review-hint" data-i18n="reviews.hint">Please leave out tax, immigration and other personal details.</p>
             </div>
             <label class="review-consent">
-              <input type="checkbox" name="publish">
-              <span data-i18n="reviews.consent">JP OneSource may publish my rating and review anonymously on this website.</span>
+              <input type="checkbox" name="publish" required>
+              <span data-i18n="reviews.consent">I agree to share my rating and review publicly without my name.</span>
             </label>
-            <button class="btn-submit" type="submit" data-i18n="reviews.draft">Continue in email</button>
+            <button class="btn-submit" type="submit" data-i18n="reviews.post">Publish review</button>
+            <p class="review-note review-feedback" id="review-form-status" role="status"></p>
           </form>
-          <p class="review-note review-fallback"><span data-i18n="reviews.send">Send the draft from your email app, or write directly to</span> <a href="mailto:Jpacheco@jponesource.com">Jpacheco@jponesource.com</a>.</p>
+          <p class="review-note review-fallback"><span data-i18n="reviews.send">For private feedback, email</span> <a href="mailto:Jpacheco@jponesource.com">Jpacheco@jponesource.com</a>.</p>
         </div>
       </div>
     </section>
@@ -909,12 +915,18 @@
         'reviews.rating': "Your rating (1 to 5)",
         'reviews.message': "Your review",
         'reviews.hint': "Please leave out tax, immigration and other personal details.",
-        'reviews.consent': "JP OneSource may publish my rating and review anonymously on this website.",
-        'reviews.draft': "Continue in email",
-        'reviews.send': "Send the draft from your email app, or write directly to",
-        'reviews.private': "For the team only. Please keep this review private.",
-        'reviews.invalid': "Please write a few words about your experience.",
-        'reviews.subject': "Client review for JP OneSource",
+        'reviews.consent': 'I agree to share my rating and review publicly without my name.',
+        'reviews.post': 'Publish review',
+        'reviews.send': 'For private feedback, email',
+        'reviews.invalid': 'Please write a few words about your experience.',
+        'reviews.loading': 'Loading reviews…',
+        'reviews.more': 'Show more reviews',
+        'reviews.retry': 'Try again',
+        'reviews.loadError': 'Reviews could not be loaded.',
+        'reviews.posting': 'Publishing…',
+        'reviews.success': 'Your review is now public. Thank you for sharing your experience.',
+        'reviews.error': 'We could not confirm publication. Your review is still here. Please try again.',
+        'reviews.limited': 'Please wait a little before posting another review.',
         'nav.contact': 'Contact',
         'hero.title': 'Your <span>One Source</span><br>for Every Document Need',
         'hero.sub': 'Immigration, tax preparation, certified translation, and notary services — all under one roof. We handle the complexity so you can focus on what matters.',
@@ -1006,12 +1018,18 @@
         'reviews.rating': "Su calificación (del 1 al 5)",
         'reviews.message': "Su reseña",
         'reviews.hint': "Por favor, omita datos personales, fiscales o migratorios.",
-        'reviews.consent': "Autorizo a JP OneSource a publicar mi calificación y mi reseña de forma anónima en este sitio.",
-        'reviews.draft': "Continuar por correo",
-        'reviews.send': "Envíe el borrador desde su aplicación de correo o escriba directamente a",
-        'reviews.private': "Solo para el equipo. Les pido que mantengan esta reseña en privado.",
-        'reviews.invalid': "Escriba unas palabras sobre su experiencia.",
-        'reviews.subject': "Reseña de cliente para JP OneSource",
+        'reviews.consent': 'Acepto compartir mi calificación y mi reseña públicamente sin mostrar mi nombre.',
+        'reviews.post': 'Publicar reseña',
+        'reviews.send': 'Para enviar comentarios en privado, escriba a',
+        'reviews.invalid': 'Escriba unas palabras sobre su experiencia.',
+        'reviews.loading': 'Cargando reseñas…',
+        'reviews.more': 'Ver más reseñas',
+        'reviews.retry': 'Reintentar',
+        'reviews.loadError': 'No se pudieron cargar las reseñas.',
+        'reviews.posting': 'Publicando…',
+        'reviews.success': 'Su reseña ya es pública. Gracias por compartir su experiencia.',
+        'reviews.error': 'No pudimos confirmar la publicación. Su reseña sigue aquí. Vuelva a intentarlo.',
+        'reviews.limited': 'Espere un poco antes de publicar otra reseña.',
         'nav.contact': 'Contacto',
         'hero.title': 'Su <span>Fuente Única</span><br>para Todo Tipo de Documentos',
         'hero.sub': 'Inmigración, preparación de impuestos, traducción certificada y servicios de notaría — todo bajo un mismo techo. Nosotros manejamos la complejidad para que usted pueda enfocarse en lo que importa.',
@@ -1161,10 +1179,28 @@
     // Visitor reviews and hits Send. Message arrives directly in the recipient inbox — no third-party service.
     const RECIPIENT_EMAIL = 'Jpacheco@jponesource.com';
 
-    // Add only reviews approved for anonymous publication. Each entry has text, rating (1–5) and lang ('en' or 'es').
-    const publishedReviews = [];
+    // ===== Public reviews =====
+    const reviewsUrl = 'https://jponesource-reviews.flguzman234.workers.dev/reviews';
     const reviewList = document.getElementById('published-reviews');
-    for (const review of publishedReviews) {
+    const listStatus = document.getElementById('review-list-status');
+    const listAction = document.getElementById('review-list-action');
+    const reviewForm = document.getElementById('review-form');
+    const reviewMessage = document.getElementById('review-message');
+    const formStatus = document.getElementById('review-form-status');
+    const shownReviewIds = new Set();
+    let nextCursor = null;
+    let loadingReviews = false;
+    let pendingReview = null;
+
+    // Keep status text in sync with the site's language toggle.
+    function setReviewLabel(element, key) {
+      element.dataset.i18n = key;
+      element.textContent = (I18N[document.documentElement.lang] || I18N.en)[key];
+      element.hidden = false;
+    }
+
+    function showReview(review, newest = false) {
+      if (shownReviewIds.has(review.id)) return;
       const figure = document.createElement('figure');
       const quote = document.createElement('blockquote');
       quote.lang = review.lang;
@@ -1172,29 +1208,85 @@
       const rating = document.createElement('figcaption');
       rating.textContent = review.rating + '/5';
       figure.append(quote, rating);
-      reviewList.append(figure);
+      if (newest) reviewList.prepend(figure);
+      else reviewList.append(figure);
+      shownReviewIds.add(review.id);
     }
-    document.getElementById('reviews-empty').hidden = publishedReviews.length > 0;
 
-    const reviewForm = document.getElementById('review-form');
-    const reviewMessage = document.getElementById('review-message');
-    reviewForm.addEventListener('submit', function(event) {
+    async function loadReviews() {
+      if (loadingReviews) return;
+      loadingReviews = true;
+      listAction.hidden = true;
+      setReviewLabel(listStatus, 'reviews.loading');
+      try {
+        const url = new URL(reviewsUrl);
+        if (nextCursor) url.searchParams.set('cursor', nextCursor);
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Reviews unavailable');
+        const page = await response.json();
+        for (const review of page.reviews) showReview(review);
+        nextCursor = page.nextCursor;
+        if (shownReviewIds.size) listStatus.hidden = true;
+        else setReviewLabel(listStatus, 'reviews.empty');
+        if (nextCursor) setReviewLabel(listAction, 'reviews.more');
+      } catch {
+        setReviewLabel(listStatus, 'reviews.loadError');
+        setReviewLabel(listAction, 'reviews.retry');
+      } finally {
+        loadingReviews = false;
+      }
+    }
+
+    listAction.addEventListener('click', loadReviews);
+    reviewForm.addEventListener('submit', async function(event) {
       event.preventDefault();
-      const labels = I18N[document.documentElement.lang] || I18N.en;
-      const message = reviewMessage.value.trim();
-      if (!message) {
-        reviewMessage.setCustomValidity(labels['reviews.invalid']);
+      if (reviewForm.getAttribute('aria-busy') === 'true') return;
+      const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+      const text = reviewMessage.value.trim();
+      if (!text) {
+        reviewMessage.setCustomValidity(I18N[lang]['reviews.invalid']);
         reviewMessage.reportValidity();
         return;
       }
-      const data = new FormData(reviewForm);
-      const permission = data.has('publish') ? labels['reviews.consent'] : labels['reviews.private'];
-      const body = [data.get('rating') + '/5', message, permission].join('\r\n\r\n');
-      const subject = encodeURIComponent(labels['reviews.subject']);
-      window.location.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${encodeURIComponent(body)}`;
+      if (!reviewForm.reportValidity()) return;
+      const rating = Number(reviewForm.elements.rating.value);
+      // Keep the same ID on a retry if the first response was lost.
+      if (!pendingReview || pendingReview.text !== text || pendingReview.rating !== rating) {
+        pendingReview = { id: crypto.randomUUID(), text, rating, lang, publish: true };
+      }
+      reviewForm.setAttribute('aria-busy', 'true');
+      for (const control of reviewForm.elements) control.disabled = true;
+      setReviewLabel(formStatus, 'reviews.posting');
+      try {
+        const response = await fetch(reviewsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pendingReview)
+        });
+        if (!response.ok) {
+          setReviewLabel(formStatus, response.status === 429 ? 'reviews.limited' : 'reviews.error');
+          return;
+        }
+        const { review } = await response.json();
+        if (review.id !== pendingReview.id) throw new Error('Review not confirmed');
+        showReview(review, true);
+        if (listStatus.dataset.i18n === 'reviews.empty') listStatus.hidden = true;
+        reviewForm.reset();
+        pendingReview = null;
+        setReviewLabel(formStatus, 'reviews.success');
+      } catch {
+        setReviewLabel(formStatus, 'reviews.error');
+      } finally {
+        for (const control of reviewForm.elements) control.disabled = false;
+        reviewForm.setAttribute('aria-busy', 'false');
+      }
     });
-    reviewMessage.addEventListener('input', () => reviewMessage.setCustomValidity(''));
+    reviewForm.addEventListener('input', () => {
+      reviewMessage.setCustomValidity('');
+      formStatus.hidden = true;
+    });
     reviewForm.hidden = false;
+    loadReviews();
 
     function showSuccess() {
       document.getElementById('contact-form').style.display = 'none';

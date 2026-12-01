@@ -1,0 +1,18 @@
+{
+  "main_module": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "bindings": [
+    {
+      "name": "DB",
+      "type": "d1",
+      "id": "c3fbba89-55d7-4551-a459-370384f6f1e9"
+    },
+    {
+      "name": "SUBMIT_LIMIT",
+      "type": "ratelimit",
+      "namespace_id": "12012601",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+}
