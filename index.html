@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300..700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <style>
     /* ===== DESIGN TOKENS ===== */
     :root, [data-theme="light"] {
@@ -334,9 +333,15 @@
     .review-options input:checked + span { background: var(--color-primary); color: white; border-color: var(--color-primary); font-weight: 700; }
     .review-options input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 3px; }
     .review-consent { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-5); font-size: var(--text-sm); }
+    .review-identity { margin-bottom: var(--space-5); }
+    .review-identity p { margin-bottom: var(--space-2); }
+    .review-identity button { color: var(--color-primary); text-decoration: underline; }
+    .review-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+    .review-byline small { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 400; }
     .review-action { margin-top: var(--space-4); color: var(--color-primary); text-decoration: underline; font-weight: 600; }
     .review-feedback:not(:empty) { margin-top: var(--space-4); }
-    .review-card button:disabled { cursor: wait; opacity: 0.7; }
+    .review-card button:disabled { cursor: default; opacity: 0.65; }
+    .review-card [aria-busy="true"] button:disabled { cursor: wait; }
     .review-fallback { margin-top: var(--space-4); overflow-wrap: anywhere; }
     .review-fallback a { color: var(--color-primary); text-decoration: underline; }
 
@@ -696,6 +701,12 @@
         <div class="review-card">
           <h3 id="review-form-title" data-i18n="reviews.write">Write a review</h3>
           <form id="review-form" aria-labelledby="review-form-title" hidden>
+            <div class="review-identity" id="review-identity">
+              <p class="review-note" id="review-auth-status" role="status" data-i18n="reviews.signInLoading">Preparing the review form…</p>
+              <div id="review-google-button" hidden></div>
+              <button id="review-auth-retry" type="button" data-i18n="reviews.retry" hidden>Try again</button>
+              <button id="review-auth-change" type="button" data-i18n="reviews.changeAccount" hidden>Change account</button>
+            </div>
             <fieldset class="review-rating">
               <legend data-i18n="reviews.rating">Your rating (1 to 5)</legend>
               <div class="review-options">
@@ -711,11 +722,17 @@
               <textarea id="review-message" name="review" rows="4" maxlength="500" aria-describedby="review-hint" required></textarea>
               <p class="review-note" id="review-hint" data-i18n="reviews.hint">Please leave out tax, immigration and other personal details.</p>
             </div>
+            <div id="review-name-option" hidden>
+              <label class="review-consent">
+                <input type="checkbox" name="showFirstName">
+                <span><span data-i18n="reviews.shareName">Show my first name with this review</span> (<bdi id="review-name-preview"></bdi>)</span>
+              </label>
+            </div>
             <label class="review-consent">
               <input type="checkbox" name="publish" required>
               <span data-i18n="reviews.consent">I agree to share my rating and review publicly without my name.</span>
             </label>
-            <button class="btn-submit" type="submit" data-i18n="reviews.post">Publish review</button>
+            <button class="btn-submit" type="submit" id="review-publish" data-i18n="reviews.post" disabled>Publish review</button>
             <p class="review-note review-feedback" id="review-form-status" role="status"></p>
           </form>
           <p class="review-note review-fallback"><span data-i18n="reviews.send">For private feedback, email</span> <a href="mailto:Jpacheco@jponesource.com">Jpacheco@jponesource.com</a>.</p>
@@ -895,7 +912,7 @@
     </div>
   </footer>
 
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://unpkg.com/lucide@1.85.0/dist/umd/lucide.js" integrity="sha384-Em1pSJwKTEVjDRnm7JsQ22Q3lW8+xcCvsgbwS9rjpirXh4JndY1GwoOuT63jJHGm" crossorigin="anonymous"></script>
   <script>
     // Initialize icons
     window.lucide?.createIcons();
@@ -926,6 +943,19 @@
         'reviews.posting': 'Publishing…',
         'reviews.success': 'Your review is now public. Thank you for sharing your experience.',
         'reviews.error': 'We could not confirm publication. Your review is still here. Please try again.',
+        'reviews.verified': "Google account verified",
+        'reviews.shareName': "Show my first name with this review",
+        'reviews.consentVerified': "I agree to publish my rating and review.",
+        'reviews.signInLoading': "Preparing the review form…",
+        'reviews.signInPrompt': "Sign in with your Gmail account to publish. Your email address stays private.",
+        'reviews.signedIn': "Signed in. Choose whether to show your first name.",
+        'reviews.signedInNoName': "Signed in. Your review will appear without a name.",
+        'reviews.changeAccount': "Change account",
+        'reviews.authError': "Sign-in could not be loaded. Please try again.",
+        'reviews.configError': "The review form could not connect. Please try again.",
+        'reviews.gmailRequired': "Please choose an account with a verified Gmail address.",
+        'reviews.signInAgain': "Please sign in again to publish. Your draft is still here.",
+        'reviews.nameUnavailable': "Your account has no available first name. You may still publish without one.",
         'reviews.limited': 'Please wait a little before posting another review.',
         'nav.contact': 'Contact',
         'hero.title': 'Your <span>One Source</span><br>for Every Document Need',
@@ -1029,6 +1059,19 @@
         'reviews.posting': 'Publicando…',
         'reviews.success': 'Su reseña ya es pública. Gracias por compartir su experiencia.',
         'reviews.error': 'No pudimos confirmar la publicación. Su reseña sigue aquí. Vuelva a intentarlo.',
+        'reviews.verified': "Cuenta de Google verificada",
+        'reviews.shareName': "Mostrar mi nombre de pila junto a esta reseña",
+        'reviews.consentVerified': "Acepto publicar mi calificación y mi reseña.",
+        'reviews.signInLoading': "Preparando el formulario de reseñas…",
+        'reviews.signInPrompt': "Inicie sesión con su cuenta de Gmail para publicar. Su dirección de correo se mantiene privada.",
+        'reviews.signedIn': "Ha iniciado sesión. Elija si desea mostrar su nombre de pila.",
+        'reviews.signedInNoName': "Ha iniciado sesión. Su reseña se publicará sin nombre.",
+        'reviews.changeAccount': "Cambiar de cuenta",
+        'reviews.authError': "No se pudo cargar el inicio de sesión. Vuelva a intentarlo.",
+        'reviews.configError': "El formulario de reseñas no pudo conectarse. Vuelva a intentarlo.",
+        'reviews.gmailRequired': "Elija una cuenta con una dirección de Gmail verificada.",
+        'reviews.signInAgain': "Vuelva a iniciar sesión para publicar. Su borrador sigue aquí.",
+        'reviews.nameUnavailable': "Su cuenta no tiene un nombre de pila disponible. Puede publicar sin mostrar su nombre.",
         'reviews.limited': 'Espere un poco antes de publicar otra reseña.',
         'nav.contact': 'Contacto',
         'hero.title': 'Su <span>Fuente Única</span><br>para Todo Tipo de Documentos',
@@ -1144,6 +1187,7 @@
         btn.setAttribute('aria-pressed', String(isActive));
       });
       try { localStorage.setItem('jpos-lang', lang); } catch(e) {}
+      document.dispatchEvent(new Event('site-language-change'));
     }
 
     (function initLang(){
@@ -1187,6 +1231,22 @@
     const reviewForm = document.getElementById('review-form');
     const reviewMessage = document.getElementById('review-message');
     const formStatus = document.getElementById('review-form-status');
+    const authPanel = document.getElementById('review-identity');
+    const authStatus = document.getElementById('review-auth-status');
+    const googleButton = document.getElementById('review-google-button');
+    const retryAuth = document.getElementById('review-auth-retry');
+    const changeAccount = document.getElementById('review-auth-change');
+    const nameOption = document.getElementById('review-name-option');
+    const namePreview = document.getElementById('review-name-preview');
+    const submitReview = document.getElementById('review-publish');
+    const publishConsent = reviewForm.elements.publish.nextElementSibling;
+    const shareName = reviewForm.elements.showFirstName;
+    let authMode = 'loading';
+    let googleId = null;
+    let initializedClient = null;
+    let identity = null;
+    let expiryTimer;
+    let pendingAccount = null;
     const shownReviewIds = new Set();
     let nextCursor = null;
     let loadingReviews = false;
@@ -1199,6 +1259,120 @@
       element.hidden = false;
     }
 
+    function updatePublishButton() {
+      submitReview.disabled = reviewForm.getAttribute('aria-busy') === 'true'
+        || !(authMode === 'anonymous' || (authMode === 'google' && identity));
+    }
+
+    function drawGoogleButton() {
+      if (googleButton.hidden || !initializedClient) return;
+      googleButton.replaceChildren();
+      window.google.accounts.id.renderButton(googleButton, {
+        type: 'standard', theme: 'outline', size: 'large', locale: document.documentElement.lang
+      });
+    }
+
+    function clearIdentity(statusKey) {
+      clearTimeout(expiryTimer);
+      identity = null;
+      shareName.checked = false;
+      namePreview.textContent = '';
+      nameOption.hidden = true;
+      changeAccount.hidden = true;
+      googleButton.hidden = false;
+      setReviewLabel(authStatus, statusKey);
+      drawGoogleButton();
+      updatePublishButton();
+    }
+
+    function receiveCredential({ credential }) {
+      try {
+        // Decode for a private form preview. The API verifies the signed token on every post.
+        const encoded = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const decoded = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+        const claims = JSON.parse(new TextDecoder().decode(decoded));
+        if (claims.email_verified !== true || !/^[^@\s]+@(gmail|googlemail)\.com$/i.test(claims.email || '')) {
+          clearIdentity('reviews.gmailRequired');
+          return;
+        }
+        const remaining = Number(claims.exp) * 1000 - Date.now();
+        if (!Number.isFinite(remaining) || remaining <= 0 || !claims.sub) throw new Error();
+        const candidate = typeof claims.given_name === 'string' ? claims.given_name.normalize('NFC').trim() : '';
+        const unavailable = [...candidate].length > 100 || /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(candidate);
+        const firstName = unavailable ? '' : candidate;
+        clearTimeout(expiryTimer);
+        identity = { credential, subject: claims.sub };
+        googleButton.hidden = true;
+        changeAccount.hidden = false;
+        namePreview.textContent = firstName;
+        nameOption.hidden = !firstName;
+        shareName.checked = Boolean(firstName && pendingAccount === claims.sub && pendingReview?.showFirstName);
+        setReviewLabel(authStatus, firstName ? 'reviews.signedIn' : 'reviews.signedInNoName');
+        expiryTimer = setTimeout(() => clearIdentity('reviews.signInAgain'), remaining);
+        updatePublishButton();
+      } catch {
+        clearIdentity('reviews.signInAgain');
+      }
+    }
+
+    async function loadGoogleScript() {
+      if (window.google?.accounts?.id) return;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const failed = () => { clearTimeout(timeout); script.remove(); reject(new Error('Google sign-in unavailable')); };
+        const timeout = setTimeout(failed, 15000);
+        script.async = true;
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.onload = () => { clearTimeout(timeout); resolve(); };
+        script.onerror = failed;
+        document.head.append(script);
+      });
+    }
+
+    async function configureReviewIdentity() {
+      authPanel.hidden = false;
+      retryAuth.hidden = true;
+      googleButton.hidden = true;
+      authMode = 'loading';
+      googleId = null;
+      updatePublishButton();
+      setReviewLabel(authStatus, 'reviews.signInLoading');
+      try {
+        const response = await fetch(reviewsUrl + '/config', { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error();
+        const config = await response.json();
+        if (config.googleClientId === null) {
+          authMode = 'anonymous';
+          authPanel.hidden = true;
+          setReviewLabel(publishConsent, 'reviews.consent');
+        } else {
+          if (typeof config.googleClientId !== 'string' || !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(config.googleClientId)) throw new Error();
+          googleId = config.googleClientId;
+          await loadGoogleScript();
+          if (initializedClient !== googleId) {
+            window.google.accounts.id.initialize({ client_id: googleId, ux_mode: 'popup', callback: receiveCredential });
+            initializedClient = googleId;
+          }
+          authMode = 'google';
+          setReviewLabel(publishConsent, 'reviews.consentVerified');
+          clearIdentity('reviews.signInPrompt');
+        }
+      } catch {
+        authMode = 'error';
+        googleButton.hidden = true;
+        setReviewLabel(authStatus, googleId ? 'reviews.authError' : 'reviews.configError');
+        retryAuth.hidden = false;
+      }
+      updatePublishButton();
+    }
+
+    retryAuth.addEventListener('click', configureReviewIdentity);
+    changeAccount.addEventListener('click', () => {
+      window.google.accounts.id.disableAutoSelect();
+      clearIdentity('reviews.signInPrompt');
+    });
+    document.addEventListener('site-language-change', drawGoogleButton);
+
     function showReview(review, newest = false) {
       if (shownReviewIds.has(review.id)) return;
       const figure = document.createElement('figure');
@@ -1207,6 +1381,17 @@
       quote.textContent = review.text;
       const rating = document.createElement('figcaption');
       rating.textContent = review.rating + '/5';
+      if (review.googleVerified === true) {
+        rating.className = 'review-byline';
+        if (review.firstName) {
+          const name = document.createElement('bdi');
+          name.textContent = review.firstName;
+          rating.prepend(name);
+        }
+        const verified = document.createElement('small');
+        setReviewLabel(verified, 'reviews.verified');
+        rating.append(verified);
+      }
       figure.append(quote, rating);
       if (newest) reviewList.prepend(figure);
       else reviewList.append(figure);
@@ -1240,7 +1425,7 @@
     listAction.addEventListener('click', loadReviews);
     reviewForm.addEventListener('submit', async function(event) {
       event.preventDefault();
-      if (reviewForm.getAttribute('aria-busy') === 'true') return;
+      if (submitReview.disabled || reviewForm.getAttribute('aria-busy') === 'true') return;
       const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
       const text = reviewMessage.value.trim();
       if (!text) {
@@ -1251,20 +1436,39 @@
       if (!reviewForm.reportValidity()) return;
       const rating = Number(reviewForm.elements.rating.value);
       // Keep the same ID on a retry if the first response was lost.
-      if (!pendingReview || pendingReview.text !== text || pendingReview.rating !== rating) {
-        pendingReview = { id: crypto.randomUUID(), text, rating, lang, publish: true };
+      const showFirstName = authMode === 'google' ? shareName.checked : undefined;
+      const account = identity?.subject || null;
+      if (!pendingReview || pendingAccount !== account || pendingReview.text !== text
+          || pendingReview.rating !== rating || pendingReview.showFirstName !== showFirstName) {
+        pendingReview = { id: crypto.randomUUID(), text, rating, lang, publish: true, showFirstName };
+        pendingAccount = account;
       }
+      const headers = { 'Content-Type': 'application/json' };
+      if (identity) headers.Authorization = 'Bearer ' + identity.credential;
       reviewForm.setAttribute('aria-busy', 'true');
       for (const control of reviewForm.elements) control.disabled = true;
       setReviewLabel(formStatus, 'reviews.posting');
       try {
         const response = await fetch(reviewsUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(pendingReview)
         });
         if (!response.ok) {
-          setReviewLabel(formStatus, response.status === 429 ? 'reviews.limited' : 'reviews.error');
+          if (response.status === 401) {
+            if (authMode === 'google') clearIdentity('reviews.signInAgain');
+            else await configureReviewIdentity();
+            setReviewLabel(formStatus, 'reviews.signInAgain');
+          } else if (response.status === 403 && authMode === 'google') {
+            clearIdentity('reviews.gmailRequired');
+            setReviewLabel(formStatus, 'reviews.gmailRequired');
+          } else if (response.status === 422 && shareName.checked) {
+            shareName.checked = false;
+            nameOption.hidden = true;
+            setReviewLabel(formStatus, 'reviews.nameUnavailable');
+          } else {
+            setReviewLabel(formStatus, response.status === 429 ? 'reviews.limited' : 'reviews.error');
+          }
           return;
         }
         const { review } = await response.json();
@@ -1273,12 +1477,15 @@
         if (listStatus.dataset.i18n === 'reviews.empty') listStatus.hidden = true;
         reviewForm.reset();
         pendingReview = null;
+        pendingAccount = null;
+        if (authMode === 'google') clearIdentity('reviews.signInPrompt');
         setReviewLabel(formStatus, 'reviews.success');
       } catch {
         setReviewLabel(formStatus, 'reviews.error');
       } finally {
         for (const control of reviewForm.elements) control.disabled = false;
         reviewForm.setAttribute('aria-busy', 'false');
+        updatePublishButton();
       }
     });
     reviewForm.addEventListener('input', () => {
@@ -1286,6 +1493,7 @@
       formStatus.hidden = true;
     });
     reviewForm.hidden = false;
+    configureReviewIdentity();
     loadReviews();
 
     function showSuccess() {

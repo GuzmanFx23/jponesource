@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -149,4 +149,131 @@ test('origin checks and rate limiting prevent a write while approved browser ori
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get('Retry-After')) > 0);
   assert.deepEqual((await (await api.list()).json()).reviews, []);
+});
+
+const googleClient = '123456789012-1234567890abcdefghijklmnopqrstuv.apps.googleusercontent.com';
+const signingKey = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const testKey = { ...signingKey.publicKey.export({ format: 'jwk' }), kty: 'RSA', kid: 'fixture-key', alg: 'RS256', use: 'sig' };
+
+function googleFixture(t) {
+  const api = fixture(t);
+  api.env.GOOGLE_CLIENT_ID = googleClient;
+  t.mock.method(globalThis, 'fetch', async input => {
+    const url = input instanceof Request ? input.url : String(input);
+    assert.equal(url, 'https://www.googleapis.com/oauth2/v3/certs');
+    return Response.json({ keys: [testKey] }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+  });
+  return api;
+}
+
+function googleHeaders(claims = {}, key = signingKey.privateKey) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    iss: 'https://accounts.google.com', aud: googleClient, sub: '111222333444555666777',
+    iat: now - 10, exp: now + 1800, email: 'review-fixture@gmail.com', email_verified: true,
+    given_name: 'Ana', family_name: 'Prueba', name: 'Ana Prueba', ...claims
+  };
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const signed = encode({ alg: 'RS256', kid: testKey.kid, typ: 'JWT' }) + '.' + encode(payload);
+  return { Authorization: 'Bearer ' + signed + '.' + sign('sha256', Buffer.from(signed), key).toString('base64url') };
+}
+
+test('sign-in config and cross-origin preflight expose only the intended public settings', async t => {
+  const api = fixture(t);
+  const config = () => api.request('/reviews/config', { headers: { Origin: origin } });
+  assert.deepEqual(await (await config()).json(), { googleClientId: null });
+  api.env.GOOGLE_CLIENT_ID = googleClient;
+  const configured = await config();
+  assert.equal(configured.status, 200);
+  assert.equal(configured.headers.get('Access-Control-Allow-Origin'), origin);
+  assert.deepEqual(await configured.json(), { googleClientId: googleClient });
+  const preflight = await api.request('/reviews', {
+    method: 'OPTIONS',
+    headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' }
+  });
+  assert.equal(preflight.status, 204);
+  assert.match(preflight.headers.get('Access-Control-Allow-Headers'), /authorization/i);
+});
+
+test('configured site rejects missing, unsuitable, or unverified credentials before publishing', async t => {
+  const api = googleFixture(t);
+  const now = Math.floor(Date.now() / 1000);
+  const otherKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  for (const headers of [
+    {}, { Authorization: 'Bearer invalid' }, googleHeaders({}, otherKey),
+    googleHeaders({ aud: 'other-client.apps.googleusercontent.com' }),
+    googleHeaders({ iss: 'https://example.test' }), googleHeaders({ exp: now - 180 }),
+    googleHeaders({ azp: 'other.apps.googleusercontent.com' }),
+    googleHeaders({ email_verified: false }), googleHeaders({ email: 'reviewer@example.test' })
+  ]) {
+    const response = await api.post(makeReview({ showFirstName: false }), headers);
+    assert.ok([401, 403].includes(response.status), 'expected authentication rejection, received ' + response.status);
+  }
+  assert.deepEqual((await (await api.list()).json()).reviews, []);
+});
+
+test('existing anonymous reviews retain their attribution and new reviews expose only consented profile fields', async t => {
+  const api = googleFixture(t);
+  delete api.env.GOOGLE_CLIENT_ID;
+  const old = makeReview();
+  assert.equal((await api.post(old)).status, 201);
+  api.env.GOOGLE_CLIENT_ID = googleClient;
+  const expectedOld = { id: old.id, text: old.text, rating: old.rating, lang: old.lang };
+  const expectedNewestFirst = [expectedOld];
+  for (const showFirstName of [false, true]) {
+    const posted = makeReview({ showFirstName });
+    const response = await api.post(posted, googleHeaders());
+    assert.equal(response.status, 201);
+    const expected = { id: posted.id, text: posted.text, rating: posted.rating, lang: posted.lang, googleVerified: true };
+    if (showFirstName) expected.firstName = 'Ana';
+    assert.deepEqual(await response.json(), { review: expected });
+    expectedNewestFirst.unshift(expected);
+  }
+  assert.deepEqual((await (await api.list()).json()).reviews, expectedNewestFirst);
+
+  for (const extra of [{ firstName: 'Entered by visitor' }, { googleVerified: true }, { email: 'private@example.test' }]) {
+    assert.equal((await api.post(makeReview({ showFirstName: true, ...extra }), googleHeaders())).status, 400);
+  }
+});
+
+test('verified publication retries reuse the saved review only for the same account and consent', async t => {
+  const api = googleFixture(t);
+  const review = makeReview({ showFirstName: true });
+  const headers = googleHeaders();
+  const created = await api.post(review, headers);
+  assert.equal(created.status, 201);
+  const retry = await api.post(review, headers);
+  assert.equal(retry.status, 200);
+  assert.deepEqual(await retry.json(), await created.json());
+
+  const otherAccount = googleHeaders({ sub: '222333444555666777888', email: 'other-review-fixture@gmail.com' });
+  assert.equal((await api.post(review, otherAccount)).status, 409);
+  assert.equal((await api.post({ ...review, showFirstName: false }, headers)).status, 409);
+  assert.equal((await (await api.list()).json()).reviews.length, 1);
+});
+
+test('a missing Google given name requires anonymity and never falls back to other profile fields', async t => {
+  const api = googleFixture(t);
+  const headers = googleHeaders({ email: 'review-fixture@googlemail.com', given_name: undefined });
+  assert.equal((await api.post(makeReview({ showFirstName: true }), headers)).status, 422);
+  const anonymous = makeReview({ showFirstName: false });
+  const response = await api.post(anonymous, headers);
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { review: {
+    id: anonymous.id, rating: anonymous.rating, text: anonymous.text, lang: anonymous.lang, googleVerified: true
+  } });
+});
+
+test('the database upgrade preserves an older review without assigning a verified identity', t => {
+  const sql = new DatabaseSync(':memory:');
+  t.after(() => sql.close());
+  sql.exec(`CREATE TABLE reviews (
+    sequence INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, rating INTEGER NOT NULL,
+    text TEXT NOT NULL, lang TEXT NOT NULL
+  )`);
+  const id = randomUUID();
+  sql.prepare('INSERT INTO reviews(id, rating, text, lang) VALUES (?, ?, ?, ?)').run(id, 4, 'Older review', 'en');
+  sql.exec(readFileSync(new URL('./001_google_reviews.sql', import.meta.url), 'utf8'));
+  const row = sql.prepare('SELECT id, text, first_name, google_account_hash FROM reviews').get();
+  assert.deepEqual({ ...row }, { id, text: 'Older review', first_name: null, google_account_hash: null });
 });
