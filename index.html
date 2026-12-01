@@ -824,12 +824,21 @@
             <form class="contact-form call-request" id="schedule-call" tabindex="-1" action="https://wa.me/14017449858" method="get" aria-labelledby="call-title">
               <h3 class="form-title" id="call-title" data-i18n="call.title">Arrange a free call on WhatsApp</h3>
               <p data-i18n="call.instructions">Send your request in WhatsApp. Our office will reply in the chat to confirm a time.</p>
+              <div class="form-group" id="call-topic-field" hidden>
+                <label for="call-topic" data-i18n="call.topic">What is your call about?</label>
+                <select id="call-topic" required disabled>
+                  <option value="" disabled selected data-i18n="call.chooseTopic">Choose a topic…</option>
+                </select>
+              </div>
+              <div class="form-group" id="call-details-field">
+                <label for="call-details"><span data-i18n="call.details">Briefly describe your question</span> <span id="call-optional" data-i18n="call.optional" hidden>(optional)</span></label>
+                <input id="call-details" type="text" name="text" required maxlength="120" pattern=".*\S.*" data-i18n-attr="placeholder:call.detailsExample" placeholder="Which documents should I bring?">
+              </div>
               <div class="form-group" id="call-time-field" hidden>
                 <label for="call-time" data-i18n="call.time">Preferred date and time (Eastern time)</label>
                 <input type="datetime-local" id="call-time" aria-describedby="call-time-hint">
                 <small id="call-time-hint" data-i18n="call.hint">Leave blank to ask for the next opening.</small>
               </div>
-              <input type="hidden" name="text" value="Hello JP OneSource! When is your next opening for a free call on WhatsApp?" data-i18n-attr="value:call.next">
               <button class="btn-submit" type="submit" data-i18n="call.open">Continue to WhatsApp</button>
             </form>
             <div class="contact-item fade-in">
@@ -1064,6 +1073,12 @@
         'contact.sub': 'Request a call on WhatsApp, phone our office, or send us an email. We can help in English or Spanish.',
         'call.title': 'Arrange a free call on WhatsApp',
         'call.instructions': 'Send your request in WhatsApp. Our office will reply in the chat to confirm a time.',
+        'call.topic': 'What is your call about?',
+        'call.chooseTopic': 'Choose a topic…',
+        'call.details': 'Briefly describe your question',
+        'call.optional': '(optional)',
+        'call.detailsExample': 'Which documents should I bring?',
+        'call.topicLine': 'Call topic',
         'call.time': 'Preferred date and time (Eastern time)',
         'call.hint': 'Leave blank to ask for the next opening.',
         'call.open': 'Continue to WhatsApp',
@@ -1190,6 +1205,12 @@
         'contact.sub': 'Solicite una llamada por WhatsApp, llame a nuestra oficina o escríbanos por correo electrónico. Le atendemos en español o inglés.',
         'call.title': 'Coordine una llamada gratis por WhatsApp',
         'call.instructions': 'Envíenos su solicitud por WhatsApp. Le responderemos por el chat para confirmar la hora.',
+        'call.topic': '¿Sobre qué tema desea hablar?',
+        'call.chooseTopic': 'Seleccione un tema…',
+        'call.details': 'Describa brevemente su consulta',
+        'call.optional': '(opcional)',
+        'call.detailsExample': '¿Qué documentos debo llevar?',
+        'call.topicLine': 'Tema de la llamada',
         'call.time': 'Fecha y hora de preferencia (hora del Este)',
         'call.hint': 'Deje este campo en blanco para preguntar por el próximo horario disponible.',
         'call.open': 'Continuar a WhatsApp',
@@ -1296,11 +1317,33 @@
 
     // Card titles and contact options share translation keys in both languages.
     const serviceSelect = document.getElementById('service');
+    const callTopic = document.getElementById('call-topic');
+    const callDetails = document.getElementById('call-details');
+    const callDetailsField = document.getElementById('call-details-field');
+    for (const option of serviceSelect.options) {
+      if (option.disabled) continue;
+      const topic = option.cloneNode(true);
+      topic.value = option.dataset.i18n;
+      callTopic.add(topic);
+    }
+    function updateCallTopic() {
+      const needsDetails = callTopic.value === 'form.other' || callTopic.value === 'form.multiple';
+      callDetails.required = needsDetails;
+      callDetails.disabled = !callTopic.value;
+      callDetailsField.hidden = callDetails.disabled;
+      document.getElementById('call-optional').hidden = needsDetails;
+    }
+    callTopic.addEventListener('change', updateCallTopic);
+    window.addEventListener('pageshow', updateCallTopic);
     document.querySelectorAll('.service-card-link').forEach(link => {
       link.addEventListener('click', () => {
         const title = link.closest('.service-card').querySelector('.service-card-title');
         const option = Array.from(serviceSelect.options).find(item => item.dataset.i18n === title.dataset.i18n);
-        if (option) option.selected = true;
+        if (option) {
+          option.selected = true;
+          callTopic.value = title.dataset.i18n;
+          updateCallTopic();
+        }
       });
     });
 
@@ -1324,14 +1367,23 @@
       if (!callForm.reportValidity()) event.preventDefault();
     });
     callForm.addEventListener('formdata', event => {
-      if (!callTime.value) return;
       const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
-      // Format the chosen wall time without shifting it to the device's time zone.
-      const displayTime = new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', {
-        dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC'
-      }).format(new Date(callTime.value + 'Z'));
-      event.formData.set('text', I18N[lang]['call.preferred'].replace('{time}', displayTime));
+      const dict = I18N[lang];
+      const details = callDetails.value.trim();
+      const topic = [dict[callTopic.value], details].filter(Boolean).join(' — ');
+      let request = dict['call.next'];
+      if (callTime.value) {
+        // Format the chosen wall time without shifting it to the device's time zone.
+        const displayTime = new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', {
+          dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC'
+        }).format(new Date(callTime.value + 'Z'));
+        request = dict['call.preferred'].replace('{time}', displayTime);
+      }
+      event.formData.set('text', dict['call.topicLine'] + ': ' + topic + '\n\n' + request);
     });
+    callTopic.disabled = false;
+    document.getElementById('call-topic-field').hidden = false;
+    updateCallTopic();
     document.getElementById('call-time-field').hidden = false;
 
     // ===== Contact form submission =====
