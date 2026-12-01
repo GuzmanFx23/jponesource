@@ -308,6 +308,35 @@
     .why-img { width: 100%; height: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
 
 
+    /* ===== CLIENT REVIEWS ===== */
+    .reviews-section { background: var(--color-primary-light); }
+    .reviews-layout { display: grid; gap: var(--space-8); align-items: start; }
+    @media (min-width: 800px) {
+      .reviews-layout { grid-template-columns: 1fr 1.15fr; gap: var(--space-16); }
+    }
+    .reviews-layout .section-title { color: var(--color-primary); font-size: var(--text-2xl); }
+    .review-note { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .review-empty { margin-top: var(--space-6); padding-left: var(--space-4); border-left: 3px solid var(--color-gold); }
+    .published-reviews figure { margin-top: var(--space-6); border-left: 3px solid var(--color-gold); padding-left: var(--space-4); }
+    .published-reviews blockquote { overflow-wrap: anywhere; white-space: pre-line; }
+    .published-reviews figcaption { color: var(--color-primary); font-size: var(--text-sm); font-weight: 700; margin-top: var(--space-2); }
+    .review-card { background: var(--color-surface-2); border-radius: var(--radius-xl); padding: clamp(var(--space-5), 4vw, var(--space-10)); }
+    .review-card h3 { font-family: var(--font-display); font-size: var(--text-lg); margin-bottom: var(--space-5); }
+    .review-rating { border: 0; margin-bottom: var(--space-5); }
+    .review-rating legend { font-weight: 600; margin-bottom: var(--space-2); }
+    .review-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .review-options label { position: relative; cursor: pointer; }
+    .review-options input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .review-options span {
+      display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+      border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-primary);
+    }
+    .review-options input:checked + span { background: var(--color-primary); color: white; border-color: var(--color-primary); font-weight: 700; }
+    .review-options input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+    .review-consent { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-5); font-size: var(--text-sm); }
+    .review-fallback { margin-top: var(--space-4); overflow-wrap: anywhere; }
+    .review-fallback a { color: var(--color-primary); text-decoration: underline; }
+
     /* ===== CTA ===== */
     .cta-section { background: var(--color-bg); }
     .cta-card {
@@ -459,6 +488,7 @@
       <ul class="nav-links" role="list">
         <li><a href="#services" data-i18n="nav.services">Services</a></li>
         <li><a href="#why-us" data-i18n="nav.about">About</a></li>
+        <li><a href="#reviews" data-i18n="nav.reviews">Reviews</a></li>
         <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
       </ul>
       <div class="nav-actions">
@@ -478,6 +508,7 @@
     <ul role="list">
       <li><a href="#services" onclick="closeMobileMenu()" data-i18n="nav.services">Services</a></li>
       <li><a href="#why-us" onclick="closeMobileMenu()" data-i18n="nav.aboutLong">About Us</a></li>
+      <li><a href="#reviews" onclick="closeMobileMenu()" data-i18n="nav.reviews">Reviews</a></li>
       <li><a href="#contact" onclick="closeMobileMenu()" data-i18n="nav.contact">Contact</a></li>
     </ul>
   </div>
@@ -648,6 +679,44 @@
     </section>
 
 
+    <!-- CLIENT REVIEWS -->
+    <section class="section reviews-section" id="reviews" aria-labelledby="reviews-title">
+      <div class="section-inner reviews-layout">
+        <div>
+          <h2 class="section-title" id="reviews-title" data-i18n="reviews.title">Client reviews</h2>
+          <p class="section-sub" data-i18n="reviews.intro">How was your experience with JP OneSource? Tell us what went well or what we could do better.</p>
+          <div class="published-reviews" id="published-reviews"></div>
+          <p class="review-note review-empty" id="reviews-empty" data-i18n="reviews.empty">No reviews have been published yet.</p>
+        </div>
+        <div class="review-card">
+          <h3 id="review-form-title" data-i18n="reviews.write">Write a review</h3>
+          <form id="review-form" aria-labelledby="review-form-title" hidden>
+            <fieldset class="review-rating">
+              <legend data-i18n="reviews.rating">Your rating (1 to 5)</legend>
+              <div class="review-options">
+                <label><input type="radio" name="rating" value="1" required><span>1</span></label>
+                <label><input type="radio" name="rating" value="2" required><span>2</span></label>
+                <label><input type="radio" name="rating" value="3" required><span>3</span></label>
+                <label><input type="radio" name="rating" value="4" required><span>4</span></label>
+                <label><input type="radio" name="rating" value="5" required><span>5</span></label>
+              </div>
+            </fieldset>
+            <div class="form-group">
+              <label for="review-message" data-i18n="reviews.message">Your review</label>
+              <textarea id="review-message" name="review" rows="4" maxlength="500" aria-describedby="review-hint" required></textarea>
+              <p class="review-note" id="review-hint" data-i18n="reviews.hint">Please leave out tax, immigration and other personal details.</p>
+            </div>
+            <label class="review-consent">
+              <input type="checkbox" name="publish">
+              <span data-i18n="reviews.consent">JP OneSource may publish my rating and review anonymously on this website.</span>
+            </label>
+            <button class="btn-submit" type="submit" data-i18n="reviews.draft">Continue in email</button>
+          </form>
+          <p class="review-note review-fallback"><span data-i18n="reviews.send">Send the draft from your email app, or write directly to</span> <a href="mailto:Jpacheco@jponesource.com">Jpacheco@jponesource.com</a>.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- DISCLAIMER -->
     <section class="section disclaimer-section" aria-label="Legal Disclaimer">
       <div class="section-inner">
@@ -790,6 +859,7 @@
           <div class="footer-col-title" data-i18n="footer.company">Company</div>
           <ul class="footer-links" role="list">
             <li><a href="#why-us" data-i18n="nav.aboutLong">About Us</a></li>
+            <li><a href="#reviews" data-i18n="nav.reviews">Reviews</a></li>
             <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
           </ul>
         </div>
@@ -822,7 +892,7 @@
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <script>
     // Initialize icons
-    lucide.createIcons();
+    window.lucide?.createIcons();
 
     // ===== I18N (English / Spanish) =====
     const I18N = {
@@ -831,6 +901,20 @@
         'nav.services': 'Services',
         'nav.about': 'About',
         'nav.aboutLong': 'About Us',
+        'nav.reviews': "Reviews",
+        'reviews.title': "Client reviews",
+        'reviews.intro': "How was your experience with JP OneSource? Tell us what went well or what we could do better.",
+        'reviews.empty': "No reviews have been published yet.",
+        'reviews.write': "Write a review",
+        'reviews.rating': "Your rating (1 to 5)",
+        'reviews.message': "Your review",
+        'reviews.hint': "Please leave out tax, immigration and other personal details.",
+        'reviews.consent': "JP OneSource may publish my rating and review anonymously on this website.",
+        'reviews.draft': "Continue in email",
+        'reviews.send': "Send the draft from your email app, or write directly to",
+        'reviews.private': "For the team only. Please keep this review private.",
+        'reviews.invalid': "Please write a few words about your experience.",
+        'reviews.subject': "Client review for JP OneSource",
         'nav.contact': 'Contact',
         'hero.title': 'Your <span>One Source</span><br>for Every Document Need',
         'hero.sub': 'Immigration, tax preparation, certified translation, and notary services — all under one roof. We handle the complexity so you can focus on what matters.',
@@ -914,6 +998,20 @@
         'nav.services': 'Servicios',
         'nav.about': 'Nosotros',
         'nav.aboutLong': 'Sobre Nosotros',
+        'nav.reviews': "Reseñas",
+        'reviews.title': "Reseñas de clientes",
+        'reviews.intro': "¿Cómo fue su experiencia con JP OneSource? Cuéntenos qué salió bien o qué podríamos mejorar.",
+        'reviews.empty': "Aún no se han publicado reseñas.",
+        'reviews.write': "Escriba una reseña",
+        'reviews.rating': "Su calificación (del 1 al 5)",
+        'reviews.message': "Su reseña",
+        'reviews.hint': "Por favor, omita datos personales, fiscales o migratorios.",
+        'reviews.consent': "Autorizo a JP OneSource a publicar mi calificación y mi reseña de forma anónima en este sitio.",
+        'reviews.draft': "Continuar por correo",
+        'reviews.send': "Envíe el borrador desde su aplicación de correo o escriba directamente a",
+        'reviews.private': "Solo para el equipo. Les pido que mantengan esta reseña en privado.",
+        'reviews.invalid': "Escriba unas palabras sobre su experiencia.",
+        'reviews.subject': "Reseña de cliente para JP OneSource",
         'nav.contact': 'Contacto',
         'hero.title': 'Su <span>Fuente Única</span><br>para Todo Tipo de Documentos',
         'hero.sub': 'Inmigración, preparación de impuestos, traducción certificada y servicios de notaría — todo bajo un mismo techo. Nosotros manejamos la complejidad para que usted pueda enfocarse en lo que importa.',
@@ -1062,6 +1160,41 @@
     // Direct-to-email via mailto: opens the visitor's email app pre-addressed to RECIPIENT_EMAIL.
     // Visitor reviews and hits Send. Message arrives directly in the recipient inbox — no third-party service.
     const RECIPIENT_EMAIL = 'Jpacheco@jponesource.com';
+
+    // Add only reviews approved for anonymous publication. Each entry has text, rating (1–5) and lang ('en' or 'es').
+    const publishedReviews = [];
+    const reviewList = document.getElementById('published-reviews');
+    for (const review of publishedReviews) {
+      const figure = document.createElement('figure');
+      const quote = document.createElement('blockquote');
+      quote.lang = review.lang;
+      quote.textContent = review.text;
+      const rating = document.createElement('figcaption');
+      rating.textContent = review.rating + '/5';
+      figure.append(quote, rating);
+      reviewList.append(figure);
+    }
+    document.getElementById('reviews-empty').hidden = publishedReviews.length > 0;
+
+    const reviewForm = document.getElementById('review-form');
+    const reviewMessage = document.getElementById('review-message');
+    reviewForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const labels = I18N[document.documentElement.lang] || I18N.en;
+      const message = reviewMessage.value.trim();
+      if (!message) {
+        reviewMessage.setCustomValidity(labels['reviews.invalid']);
+        reviewMessage.reportValidity();
+        return;
+      }
+      const data = new FormData(reviewForm);
+      const permission = data.has('publish') ? labels['reviews.consent'] : labels['reviews.private'];
+      const body = [data.get('rating') + '/5', message, permission].join('\r\n\r\n');
+      const subject = encodeURIComponent(labels['reviews.subject']);
+      window.location.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${encodeURIComponent(body)}`;
+    });
+    reviewMessage.addEventListener('input', () => reviewMessage.setCustomValidity(''));
+    reviewForm.hidden = false;
 
     function showSuccess() {
       document.getElementById('contact-form').style.display = 'none';
