@@ -380,6 +380,9 @@
     }
     .btn-gold:hover { background: var(--color-gold-hover); transform: translateY(-2px); box-shadow: 0 8px 28px oklch(from var(--color-gold) l c h / 0.45); }
     .btn-gold:active { transform: translateY(0); }
+    .hero-ctas .btn-primary, .cta-actions .btn-gold { color: var(--color-primary); }
+    .hero-ctas .btn-primary:hover, .cta-actions .btn-gold:hover { background: #e3b542; }
+    .cta-actions .btn-gold { max-width: 100%; white-space: normal; }
     .cta-phone { font-size: var(--text-xs); color: rgba(255,255,255,0.5); text-align: right; }
     .cta-phone a { color: rgba(255,255,255,0.8); font-weight: 600; transition: color var(--transition-interactive); }
     .cta-phone a:hover { color: var(--color-gold); }
@@ -399,6 +402,11 @@
     .contact-item-value a { transition: color var(--transition-interactive); }
     .contact-item-value a:hover { color: var(--color-gold); }
     .contact-form { background: var(--color-surface-2); border: 1px solid var(--color-divider); border-radius: var(--radius-xl); padding: var(--space-8); }
+    .call-request { min-width: 0; padding: var(--space-6); }
+    .call-request .form-title { margin-bottom: var(--space-3); }
+    .call-request p { margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); }
+    .call-request [hidden] { display: none; }
+    .call-request input[type="datetime-local"] { min-width: 0; font-size: 1rem; }
     .form-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-6); color: var(--color-text); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
     .form-group { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
@@ -544,9 +552,9 @@
             Get help with immigration paperwork, tax preparation, certified translations, notarizations, powers of attorney, and credit repair in English or Spanish.
           </p>
           <div class="hero-ctas">
-            <a href="#contact" class="btn-primary">
+            <a href="#schedule-call" class="btn-primary">
               <i data-lucide="calendar" width="16" height="16"></i>
-              <span data-i18n="hero.ctaPrimary">Book Free Consultation</span>
+              <span data-i18n="hero.ctaPrimary">Request a call on WhatsApp</span>
             </a>
             <a href="#services" class="btn-outline">
               <i data-lucide="arrow-down" width="16" height="16"></i>
@@ -790,13 +798,13 @@
       <div class="section-inner">
         <div class="cta-card">
           <div>
-            <h2 class="cta-title" data-i18n-html="cta.title">Ready to Get Started?<br>Book Your Free Consultation Today.</h2>
+            <h2 class="cta-title" data-i18n-html="cta.title">Ready to Get Started?<br>Request a Free Consultation.</h2>
             <p class="cta-sub" data-i18n="cta.sub">No obligation, no pressure — just expert advice from a team that's helped hundreds of clients just like you.</p>
           </div>
           <div class="cta-actions">
-            <a href="#contact" class="btn-gold">
+            <a href="#schedule-call" class="btn-gold">
               <i data-lucide="calendar" width="16" height="16"></i>
-              <span data-i18n="cta.button">Book Consultation</span>
+              <span data-i18n="hero.ctaPrimary">Request a call on WhatsApp</span>
             </a>
             <div class="cta-phone"><span data-i18n="cta.phone">Or call us at</span> <a href="tel:+14017449858">(401) 744-9858</a></div>
           </div>
@@ -809,9 +817,20 @@
       <div class="section-inner">
         <span class="section-label fade-in" data-i18n="contact.label">Get in Touch</span>
         <h2 class="section-title fade-in" id="contact-title" data-i18n="contact.title">Let's Talk About Your Needs</h2>
-        <p class="section-sub fade-in" data-i18n="contact.sub">Fill out the form below and we'll respond within one business day. Prefer to call? We're available Monday–Saturday.</p>
+        <p class="section-sub fade-in" data-i18n="contact.sub">Request a call on WhatsApp, phone our office, or send us an email. We can help in English or Spanish.</p>
         <div class="contact-grid">
           <div class="contact-info">
+            <form class="contact-form call-request" id="schedule-call" tabindex="-1" action="https://wa.me/14017449858" method="get" aria-labelledby="call-title">
+              <h3 class="form-title" id="call-title" data-i18n="call.title">Arrange a free call on WhatsApp</h3>
+              <p data-i18n="call.instructions">Send your request in WhatsApp. Our office will reply in the chat to confirm a time.</p>
+              <div class="form-group" id="call-time-field" hidden>
+                <label for="call-time" data-i18n="call.time">Preferred date and time (Eastern time)</label>
+                <input type="datetime-local" id="call-time" aria-describedby="call-time-hint">
+                <small id="call-time-hint" data-i18n="call.hint">Leave blank to ask for the next opening.</small>
+              </div>
+              <input type="hidden" name="text" value="Hello JP OneSource! When is your next opening for a free call on WhatsApp?" data-i18n-attr="value:call.next">
+              <button class="btn-submit" type="submit" data-i18n="call.open">Continue to WhatsApp</button>
+            </form>
             <div class="contact-item fade-in">
               <div class="contact-icon"><i data-lucide="map-pin" width="20" height="20"></i></div>
               <div>
@@ -996,7 +1015,7 @@
         'nav.contact': 'Contact',
         'hero.title': 'Your <span>One Source</span><br>for Every Document Need',
         'hero.sub': 'Get help with immigration paperwork, tax preparation, certified translations, notarizations, powers of attorney, and credit repair in English or Spanish.',
-        'hero.ctaPrimary': 'Book Free Consultation',
+        'hero.ctaPrimary': 'Request a call on WhatsApp',
         'hero.ctaSecondary': 'Explore Services',
         'strip.immigration': 'Immigration',
         'strip.tax': 'Tax',
@@ -1036,13 +1055,19 @@
         'why.4.desc': 'Urgent deadlines? Evening appointments? We work around your schedule and prioritize time-sensitive documents.',
         'disclaimer.title': 'Attorney Referral Disclaimer',
         'disclaimer.text': 'JP OneSource is not a law firm and does not provide legal advice. We are a document preparation and notary service. For matters requiring legal counsel, we will refer you to a qualified, licensed immigration attorney. Nothing on this website or provided by our staff constitutes legal advice or creates an attorney-client relationship.',
-        'cta.title': 'Ready to Get Started?<br>Book Your Free Consultation Today.',
+        'cta.title': 'Ready to Get Started?<br>Request a Free Consultation.',
         'cta.sub': "No obligation, no pressure — just expert advice from a team that's helped hundreds of clients just like you.",
-        'cta.button': 'Book Consultation',
         'cta.phone': 'Or call us at',
         'contact.label': 'Get in Touch',
         'contact.title': "Let's Talk About Your Needs",
-        'contact.sub': "Fill out the form below and we'll respond within one business day. Prefer to call? We're available Monday–Saturday.",
+        'contact.sub': 'Request a call on WhatsApp, phone our office, or send us an email. We can help in English or Spanish.',
+        'call.title': 'Arrange a free call on WhatsApp',
+        'call.instructions': 'Send your request in WhatsApp. Our office will reply in the chat to confirm a time.',
+        'call.time': 'Preferred date and time (Eastern time)',
+        'call.hint': 'Leave blank to ask for the next opening.',
+        'call.open': 'Continue to WhatsApp',
+        'call.next': 'Hello JP OneSource! When is your next opening for a free call on WhatsApp?',
+        'call.preferred': 'Hello JP OneSource! Could we schedule a free WhatsApp call for {time} (Rhode Island time)? Please let me know if that works.',
         'contact.officeLabel': 'Office Location',
         'contact.officeValue': 'Serving Rhode Island & Surrounding Areas',
         'contact.phoneLabel': 'Phone',
@@ -1116,7 +1141,7 @@
         'nav.contact': 'Contacto',
         'hero.title': 'Su <span>Fuente Única</span><br>para Todo Tipo de Documentos',
         'hero.sub': 'Le atendemos en español o en inglés para trámites migratorios, preparación de impuestos, traducciones certificadas, servicios notariales, poderes notariales y reparación de crédito.',
-        'hero.ctaPrimary': 'Reservar Consulta Gratis',
+        'hero.ctaPrimary': 'Solicitar una llamada por WhatsApp',
         'hero.ctaSecondary': 'Ver Servicios',
         'strip.immigration': 'Inmigración',
         'strip.tax': 'Impuestos',
@@ -1156,13 +1181,19 @@
         'why.4.desc': '¿Plazos urgentes? ¿Citas por la tarde? Trabajamos según su horario y damos prioridad a documentos urgentes.',
         'disclaimer.title': 'Aviso Legal de Referencia a Abogados',
         'disclaimer.text': 'JP OneSource no es una firma de abogados y no brinda asesoría legal. Somos un servicio de preparación de documentos y notaría. Para asuntos que requieran asesoría legal, lo referiremos a un abogado de inmigración calificado y licenciado. Nada en este sitio web ni proporcionado por nuestro personal constituye asesoría legal ni crea una relación de abogado-cliente.',
-        'cta.title': '¿Listo para Comenzar?<br>Reserve su Consulta Gratis Hoy.',
+        'cta.title': '¿Listo para comenzar?<br>Solicite una consulta gratis.',
         'cta.sub': 'Sin obligación, sin presión — solo asesoría experta de un equipo que ha ayudado a cientos de clientes como usted.',
-        'cta.button': 'Reservar Consulta',
         'cta.phone': 'O llámenos al',
         'contact.label': 'Contacto',
         'contact.title': 'Hablemos de Sus Necesidades',
-        'contact.sub': 'Complete el formulario y le responderemos dentro de un día hábil. ¿Prefiere llamar? Estamos disponibles de lunes a sábado.',
+        'contact.sub': 'Solicite una llamada por WhatsApp, llame a nuestra oficina o escríbanos por correo electrónico. Le atendemos en español o inglés.',
+        'call.title': 'Coordine una llamada gratis por WhatsApp',
+        'call.instructions': 'Envíenos su solicitud por WhatsApp. Le responderemos por el chat para confirmar la hora.',
+        'call.time': 'Fecha y hora de preferencia (hora del Este)',
+        'call.hint': 'Deje este campo en blanco para preguntar por el próximo horario disponible.',
+        'call.open': 'Continuar a WhatsApp',
+        'call.next': '¡Hola, JP OneSource! ¿Cuál es el próximo horario disponible para una llamada gratis por WhatsApp?',
+        'call.preferred': '¡Hola, JP OneSource! Me gustaría coordinar una llamada gratis por WhatsApp. ¿Tienen disponibilidad para el {time} (hora de Rhode Island)?',
         'contact.officeLabel': 'Ubicación de la Oficina',
         'contact.officeValue': 'Atendemos Rhode Island y Áreas Aledañas',
         'contact.phoneLabel': 'Teléfono',
@@ -1271,6 +1302,36 @@
         if (option) option.selected = true;
       });
     });
+
+    // Visitors enter Rhode Island wall time, wherever their device is located.
+    const callForm = document.getElementById('schedule-call');
+    const callTime = document.getElementById('call-time');
+    const officeClock = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+
+    function updateCallMinimum() {
+      const parts = Object.fromEntries(officeClock.formatToParts(Date.now()).map(part => [part.type, part.value]));
+      callTime.min = parts.year + '-' + parts.month + '-' + parts.day + 'T' + parts.hour + ':' + parts.minute;
+    }
+
+    updateCallMinimum();
+    callTime.addEventListener('focus', updateCallMinimum);
+    callForm.addEventListener('submit', event => {
+      updateCallMinimum();
+      if (!callForm.reportValidity()) event.preventDefault();
+    });
+    callForm.addEventListener('formdata', event => {
+      if (!callTime.value) return;
+      const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+      // Format the chosen wall time without shifting it to the device's time zone.
+      const displayTime = new Intl.DateTimeFormat(lang === 'es' ? 'es-US' : 'en-US', {
+        dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC'
+      }).format(new Date(callTime.value + 'Z'));
+      event.formData.set('text', I18N[lang]['call.preferred'].replace('{time}', displayTime));
+    });
+    document.getElementById('call-time-field').hidden = false;
 
     // ===== Contact form submission =====
     // Direct-to-email via mailto: opens the visitor's email app pre-addressed to RECIPIENT_EMAIL.
