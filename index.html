@@ -273,15 +273,6 @@
     }
     .service-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: oklch(from var(--color-gold) l c h / 0.35); }
     .service-card-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-    .service-card-art {
-      aspect-ratio: 4/3; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--color-primary-light), var(--color-gold-light));
-    }
-    .service-card-art .service-art-icon {
-      width: 5rem; height: 5rem; padding: 1rem; border-radius: var(--radius-lg);
-      color: var(--color-primary); background: var(--color-surface-2);
-      border: 1px solid var(--color-border); box-shadow: var(--shadow-sm);
-    }
     .service-card-body { padding: var(--space-6); }
     .service-icon {
       width: 44px; height: 44px; border-radius: var(--radius-lg);
@@ -615,7 +606,7 @@
               <div class="service-icon"><i data-lucide="landmark" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.immigration.title">Immigration</h3>
               <p class="service-card-desc" data-i18n="svc.immigration.desc">Green card renewals, visas, residency and family petitions, citizenship applications — we guide you through every step of the immigration process.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
           <article class="service-card fade-in">
@@ -624,7 +615,7 @@
               <div class="service-icon"><i data-lucide="calculator" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.tax.title">Tax Preparation</h3>
               <p class="service-card-desc" data-i18n="svc.tax.desc">Personal tax returns, ITIN applications, back taxes. Maximize your refund with our certified tax professionals.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
           <article class="service-card fade-in">
@@ -633,48 +624,34 @@
               <div class="service-icon"><i data-lucide="languages" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.translation.title">Translation</h3>
               <p class="service-card-desc" data-i18n="svc.translation.desc">Certified document translations for birth certificates, legal documents, diplomas, and more. Accepted by USCIS, courts, and government agencies.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
           <article class="service-card fade-in">
-            <div class="service-card-art">
-              <svg viewBox="0 0 120 90" width="120" height="90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect x="20" y="15" width="80" height="60" rx="4" fill="var(--color-primary)" opacity="0.15"/>
-                <rect x="25" y="20" width="70" height="50" rx="3" fill="white" stroke="var(--color-border)" stroke-width="1"/>
-                <circle cx="60" cy="55" r="14" fill="var(--color-gold)" opacity="0.25"/>
-                <circle cx="60" cy="55" r="10" fill="none" stroke="var(--color-gold)" stroke-width="2"/>
-                <text x="60" y="59" text-anchor="middle" font-size="10" fill="var(--color-gold)" font-weight="bold" font-family="Georgia">JP</text>
-                <rect x="35" y="30" width="50" height="3" rx="1.5" fill="var(--color-text-faint)"/>
-                <rect x="40" y="37" width="40" height="2" rx="1" fill="var(--color-text-faint)" opacity="0.5"/>
-              </svg>
-            </div>
+            <img src="assets/services/notary.webp" alt="" class="service-card-img" width="800" height="600" loading="lazy" decoding="async">
             <div class="service-card-body">
               <div class="service-icon"><i data-lucide="pen-line" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.notary.title">Notary Services</h3>
               <p class="service-card-desc" data-i18n="svc.notary.desc">Official notarization for affidavits, powers of attorney, contracts, and legal documents. Mobile notary available for your convenience.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
           <article class="service-card fade-in" id="power-of-attorney">
-            <div class="service-card-art" aria-hidden="true">
-              <i class="service-art-icon" data-lucide="file-pen-line" stroke-width="1.4"></i>
-            </div>
+            <img src="assets/services/power-of-attorney.webp" alt="" class="service-card-img" width="800" height="600" loading="lazy" decoding="async">
             <div class="service-card-body">
               <div class="service-icon" aria-hidden="true"><i data-lucide="signature" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.powerAttorney.title">Power of Attorney</h3>
               <p class="service-card-desc" data-i18n="svc.powerAttorney.desc">Ask about the paperwork for your power of attorney, what to bring, and how to schedule a signing.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
           <article class="service-card fade-in" id="credit-repair">
-            <div class="service-card-art" aria-hidden="true">
-              <i class="service-art-icon" data-lucide="file-search" stroke-width="1.4"></i>
-            </div>
+            <img src="assets/services/credit-repair.webp" alt="" class="service-card-img" width="800" height="600" loading="lazy" decoding="async">
             <div class="service-card-body">
               <div class="service-icon" aria-hidden="true"><i data-lucide="credit-card" width="20" height="20"></i></div>
               <h3 class="service-card-title" data-i18n="svc.creditRepair.title">Credit Repair</h3>
               <p class="service-card-desc" data-i18n="svc.creditRepair.desc">Get help reviewing your credit report and gathering documents to dispute information you believe is incorrect.</p>
-              <a href="#contact" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
+              <a href="#schedule-call" class="service-card-link"><span data-i18n="svc.cta">Get Started</span> <i data-lucide="arrow-right" width="14" height="14"></i></a>
             </div>
           </article>
         </div>
