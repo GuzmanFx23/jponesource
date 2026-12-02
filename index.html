@@ -187,6 +187,12 @@
       max-width: 52ch; margin-bottom: var(--space-10); line-height: 1.7;
     }
     .hero-ctas { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+    .write-review-link {
+      display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
+      font-size: var(--text-sm); font-weight: 600; color: var(--color-primary);
+      text-decoration: underline; text-underline-offset: 0.22em;
+    }
+    .hero-content .write-review-link { margin-top: var(--space-3); color: white; }
     .btn-primary {
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding: var(--space-4) var(--space-8); border-radius: var(--radius-full);
@@ -318,7 +324,7 @@
     .published-reviews figure { margin-top: var(--space-6); border-left: 3px solid var(--color-gold); padding-left: var(--space-4); }
     .published-reviews blockquote { overflow-wrap: anywhere; white-space: pre-line; }
     .published-reviews figcaption { color: var(--color-primary); font-size: var(--text-sm); font-weight: 700; margin-top: var(--space-2); }
-    .review-card { background: var(--color-surface-2); border-radius: var(--radius-xl); padding: clamp(var(--space-5), 4vw, var(--space-10)); }
+    .review-card { background: var(--color-surface-2); border-radius: var(--radius-xl); padding: clamp(var(--space-5), 4vw, var(--space-10)); scroll-margin-top: var(--space-4); }
     .review-card h3 { font-family: var(--font-display); font-size: var(--text-lg); margin-bottom: var(--space-5); }
     .review-rating { border: 0; margin-bottom: var(--space-5); }
     .review-rating legend { font-weight: 600; margin-bottom: var(--space-2); }
@@ -553,6 +559,10 @@
               <span data-i18n="hero.ctaSecondary">Explore Services</span>
             </a>
           </div>
+          <a class="write-review-link" href="#write-a-review">
+            <i data-lucide="message-square" width="16" height="16" aria-hidden="true"></i>
+            <span data-i18n="reviews.write">Write a review</span>
+          </a>
         </div>
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-services-strip">
@@ -711,12 +721,13 @@
         <div>
           <h2 class="section-title" id="reviews-title" data-i18n="reviews.title">Client reviews</h2>
           <p class="section-sub" data-i18n="reviews.intro">How was your experience with JP OneSource? Tell us what went well or what we could do better.</p>
+          <a class="write-review-link" href="#write-a-review" data-i18n="reviews.write">Write a review</a>
           <div class="published-reviews" id="published-reviews"></div>
           <p class="review-note review-empty" id="review-list-status" role="status" hidden></p>
           <button class="review-action" id="review-list-action" type="button" hidden></button>
           <noscript><p class="review-note">Enable JavaScript to read and publish reviews. Active JavaScript para leer y publicar reseñas.</p></noscript>
         </div>
-        <div class="review-card">
+        <section class="review-card" id="write-a-review" aria-labelledby="review-form-title" tabindex="-1">
           <h3 id="review-form-title" data-i18n="reviews.write">Write a review</h3>
           <form id="review-form" aria-labelledby="review-form-title" hidden>
             <div class="review-identity" id="review-identity">
@@ -754,7 +765,7 @@
             <p class="review-note review-feedback" id="review-form-status" role="status"></p>
           </form>
           <p class="review-note review-fallback"><span data-i18n="reviews.send">For private feedback, email</span> <a href="mailto:Jpacheco@jponesource.com">Jpacheco@jponesource.com</a>.</p>
-        </div>
+        </section>
       </div>
     </section>
 
